@@ -16,10 +16,10 @@ class HomeView extends GetView {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /// ---------------- App Open ----------------
-              ElevatedButton(
-                onPressed: () => AdsManager.showAppOpenAd(),
-                child: Text("App Open Ad"),
-              ),
+              // ElevatedButton(
+              //   onPressed: () => AdsManager.showAppOpenAd(),
+              //   child: Text("App Open Ad"),
+              // ),
 
               /// ---------------- Banner Screen ----------------
               ElevatedButton(

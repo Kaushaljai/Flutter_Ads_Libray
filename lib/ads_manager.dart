@@ -181,11 +181,11 @@ class AdsManager {
     }
 
     // 👇 Preload AppOpen once
-    if (appOpenIds != null && (appOpenIds!.adsDisable != true)) {
-      await loadAppOpenAd();
-      WidgetsBinding.instance.addObserver(AdsLifecycleHandler());
-      _appOpenInitialized = true;
-    }
+    // if (appOpenIds != null && (appOpenIds!.adsDisable != true)) {
+    //   await loadAppOpenAd();
+    //   WidgetsBinding.instance.addObserver(AdsLifecycleHandler());
+    //   _appOpenInitialized = true;
+    // }
   }
 
   static bool get isAppOpenInitialized => _appOpenInitialized;
@@ -545,79 +545,79 @@ class AdsManager {
   }
 
   /// -------------------- APP OPEN --------------------
-  static Future<void> loadAppOpenAd({String? adUnitId}) async {
-
-    // 🔒 Guard: if one is loading, skip
-    if (appOpenState == AdsLoadState.loading) return;
-
-    // 🔒 Guard: if one is already loaded and not expired, skip
-    if (_appOpenAd != null && appOpenState == AdsLoadState.loaded) return;
-
-    _appOpenAd?.dispose();
-    _appOpenAd = null;
-
-    if (_isShowingVideoAd) return;
-    final resolved = _resolveAppOpen(adUnitId);
-    if (resolved == null || (appOpenIds?.adsDisable ?? false)) return;
-
-    appOpenState = AdsLoadState.loading;
-    AppOpenAd.load(
-      adUnitId: resolved,
-      request: const AdRequest(),
-      adLoadCallback: AppOpenAdLoadCallback(
-        onAdLoaded: (ad) {
-          _appOpenAd = ad;
-          appOpenState = AdsLoadState.loaded;
-        },
-        onAdFailedToLoad: (error) {
-          _appOpenAd = null;
-          appOpenState = AdsLoadState.failed;
-          if(kDebugMode) debugPrint("AppOpen load error: $error");
-        },
-      ),
-    );
-  }
+  // static Future<void> loadAppOpenAd({String? adUnitId}) async {
+  //
+  //   // 🔒 Guard: if one is loading, skip
+  //   if (appOpenState == AdsLoadState.loading) return;
+  //
+  //   // 🔒 Guard: if one is already loaded and not expired, skip
+  //   if (_appOpenAd != null && appOpenState == AdsLoadState.loaded) return;
+  //
+  //   _appOpenAd?.dispose();
+  //   _appOpenAd = null;
+  //
+  //   if (_isShowingVideoAd) return;
+  //   final resolved = _resolveAppOpen(adUnitId);
+  //   if (resolved == null || (appOpenIds?.adsDisable ?? false)) return;
+  //
+  //   appOpenState = AdsLoadState.loading;
+  //   AppOpenAd.load(
+  //     adUnitId: resolved,
+  //     request: const AdRequest(),
+  //     adLoadCallback: AppOpenAdLoadCallback(
+  //       onAdLoaded: (ad) {
+  //         _appOpenAd = ad;
+  //         appOpenState = AdsLoadState.loaded;
+  //       },
+  //       onAdFailedToLoad: (error) {
+  //         _appOpenAd = null;
+  //         appOpenState = AdsLoadState.failed;
+  //         if(kDebugMode) debugPrint("AppOpen load error: $error");
+  //       },
+  //     ),
+  //   );
+  // }
 
   /// Shows AppOpen only if its cooldown (adsFrequencySec) has elapsed.
-  static void showAppOpenAd({VoidCallback? onLoaded, VoidCallback? onDismissed, VoidCallback? onFailed}) {
-    if (_isShowingVideoAd) return;
-    if (appOpenIds?.adsDisable ?? false) {
-      onDismissed?.call();
-      return;
-    }
-
-    // Respect frequency using legacy key for compatibility
-    final freq = _freqOrDefault(appOpenIds, 40);
-    final ready = _Cooldown.isReadyVerboseSeconds(ArgumentConstant.isAppOpenStartTime, freq);
-    if (!ready) return;
-
-    final ad = _appOpenAd;
-    if (ad == null) return;
-
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdShowedFullScreenContent: (ad) {
-        box.write(ArgumentConstant.isAppOpenStartTime, DateTime.now().millisecondsSinceEpoch);
-        onLoaded?.call();
-      },
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        _appOpenAd = null;
-        appOpenState = AdsLoadState.idle;
-        loadAppOpenAd();
-        onDismissed?.call();
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        ad.dispose();
-        _appOpenAd = null;
-        appOpenState = AdsLoadState.idle;
-        loadAppOpenAd();
-        onFailed?.call();
-      },
-    );
-
-    ad.show();
-    _appOpenAd = null;
-  }
+  // static void showAppOpenAd({VoidCallback? onLoaded, VoidCallback? onDismissed, VoidCallback? onFailed}) {
+  //   if (_isShowingVideoAd) return;
+  //   if (appOpenIds?.adsDisable ?? false) {
+  //     onDismissed?.call();
+  //     return;
+  //   }
+  //
+  //   // Respect frequency using legacy key for compatibility
+  //   final freq = _freqOrDefault(appOpenIds, 40);
+  //   final ready = _Cooldown.isReadyVerboseSeconds(ArgumentConstant.isAppOpenStartTime, freq);
+  //   if (!ready) return;
+  //
+  //   final ad = _appOpenAd;
+  //   if (ad == null) return;
+  //
+  //   ad.fullScreenContentCallback = FullScreenContentCallback(
+  //     onAdShowedFullScreenContent: (ad) {
+  //       box.write(ArgumentConstant.isAppOpenStartTime, DateTime.now().millisecondsSinceEpoch);
+  //       onLoaded?.call();
+  //     },
+  //     onAdDismissedFullScreenContent: (ad) {
+  //       ad.dispose();
+  //       _appOpenAd = null;
+  //       appOpenState = AdsLoadState.idle;
+  //       loadAppOpenAd();
+  //       onDismissed?.call();
+  //     },
+  //     onAdFailedToShowFullScreenContent: (ad, error) {
+  //       ad.dispose();
+  //       _appOpenAd = null;
+  //       appOpenState = AdsLoadState.idle;
+  //       loadAppOpenAd();
+  //       onFailed?.call();
+  //     },
+  //   );
+  //
+  //   ad.show();
+  //   _appOpenAd = null;
+  // }
 
   /// -------------------- NATIVE --------------------
   static Widget showNativeTemplate({
@@ -1351,14 +1351,14 @@ class _NativeTemplateAdWidgetState extends State<_NativeTemplateAdWidget> {
 }
 
 /// -------------------- APP LIFECYCLE HANDLER --------------------
-class AdsLifecycleHandler extends WidgetsBindingObserver {
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    AppStateEventNotifier.startListening();
-    AppStateEventNotifier.appStateStream.listen((appState) {
-      if (appState == AppState.foreground) {
-        AdsManager.showAppOpenAd();
-      }
-    });
-  }
-}
+// class AdsLifecycleHandler extends WidgetsBindingObserver {
+//   @override
+//   void didChangeAppLifecycleState(AppLifecycleState state) {
+//     AppStateEventNotifier.startListening();
+//     AppStateEventNotifier.appStateStream.listen((appState) {
+//       if (appState == AppState.foreground) {
+//         AdsManager.showAppOpenAd();
+//       }
+//     });
+//   }
+// }
